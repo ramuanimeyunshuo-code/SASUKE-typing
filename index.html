@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>SASUKE TYPING ULTIMATE</title>
+
+<style>
+
+body{
+margin:0;
+font-family:sans-serif;
+background:linear-gradient(#000428,#004e92);
+color:white;
+text-align:center;
+}
+
+h1{
+font-size:50px;
+margin-top:20px;
+letter-spacing:3px;
+}
+
+#stageName{
+font-size:25px;
+color:gold;
+}
+
+#course{
+width:80%;
+height:60px;
+background:#222;
+margin:40px auto;
+border-radius:30px;
+position:relative;
+box-shadow:0 0 20px black inset;
+}
+
+#player{
+position:absolute;
+left:0%;
+top:10px;
+font-size:40px;
+transition:0.2s;
+}
+
+#goal{
+position:absolute;
+right:10px;
+top:12px;
+font-size:35px;
+}
+
+#word{
+font-size:45px;
+margin-top:20px;
+letter-spacing:4px;
+}
+
+#input{
+font-size:30px;
+padding:10px;
+width:320px;
+text-align:center;
+border-radius:10px;
+border:none;
+outline:none;
+}
+
+#hud{
+margin-top:20px;
+font-size:22px;
+}
+
+button{
+margin-top:20px;
+font-size:24px;
+padding:10px 40px;
+border:none;
+border-radius:10px;
+background:#ff3c3c;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#ff0000;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>SASUKE TYPING</h1>
+
+<div id="stageName">PRESS START</div>
+
+<div id="course">
+
+<div id="player">🏃</div>
+
+<div id="goal">🏁</div>
+
+</div>
+
+<div id="word">READY</div>
+
+<input id="input" disabled>
+
+<div id="hud">
+
+Score <span id="score">0</span> |
+Combo <span id="combo">0</span> |
+Time <span id="time">60</span>
+
+</div>
+
+<button onclick="startGame()">START</button>
+
+<script>
+
+const stages=[
+
+{
+name:"QUAD STEPS",
+words:["jump","dash","run","step"]
+},
+
+{
+name:"CLIFF HANGER",
+words:["cliff","grip","hang","edge"]
+},
+
+{
+name:"FISH BONE",
+words:["balance","danger","crossing"]
+},
+
+{
+name:"VERTICAL LIMIT",
+words:["vertical","ultimate","challenge"]
+}
+
+]
+
+let stage=0
+let score=0
+let combo=0
+let position=0
+let time=60
+let currentWord=""
+let timer
+
+function startGame(){
+
+stage=0
+score=0
+combo=0
+position=0
+time=60
+
+document.getElementById("score").textContent=score
+document.getElementById("combo").textContent=combo
+document.getElementById("time").textContent=time
+
+document.getElementById("player").style.left="0%"
+
+document.getElementById("input").disabled=false
+document.getElementById("input").value=""
+document.getElementById("input").focus()
+
+document.getElementById("stageName").textContent=stages[0].name
+
+nextWord()
+
+clearInterval(timer)
+
+timer=setInterval(()=>{
+
+time--
+
+document.getElementById("time").textContent=time
+
+if(time<=0){
+
+gameOver()
+
+}
+
+},1000)
+
+}
+
+function nextWord(){
+
+const list=stages[stage].words
+
+currentWord=list[Math.floor(Math.random()*list.length)]
+
+document.getElementById("word").textContent=currentWord
+
+}
+
+document.getElementById("input").addEventListener("input",function(){
+
+if(this.value===currentWord){
+
+score+=100
+
+combo++
+
+position+=5+(combo*0.5)
+
+document.getElementById("score").textContent=score
+document.getElementById("combo").textContent=combo
+
+document.getElementById("player").style.left=position+"%"
+
+this.value=""
+
+nextWord()
+
+if(position>=90){
+
+nextStage()
+
+}
+
+}
+
+})
+
+function nextStage(){
+
+stage++
+
+position=0
+
+document.getElementById("player").style.left="0%"
+
+combo=0
+
+if(stage>=stages.length){
+
+victory()
+return
+
+}
+
+document.getElementById("stageName").textContent=stages[stage].name
+
+nextWord()
+
+}
+
+function gameOver(){
+
+clearInterval(timer)
+
+document.getElementById("word").textContent="GAME OVER"
+
+document.getElementById("input").disabled=true
+
+}
+
+function victory(){
+
+clearInterval(timer)
+
+document.getElementById("word").textContent="TOTAL VICTORY!!!"
+
+document.getElementById("input").disabled=true
+
+}
+
+</script>
+
+</body>
+</html>
